@@ -2,12 +2,10 @@ import type { InlineKeyboardMarkup } from "node-telegram-bot-api";
 
 export const mainMenuKeyboard: InlineKeyboardMarkup = {
   inline_keyboard: [
+    [{ text: "📷  OCR — Foto ke Teks", callback_data: "menu_ocr" }],
+    [{ text: "🔄  QRIS Statis → Dinamis", callback_data: "menu_qris" }],
     [
-      { text: "📷 OCR Foto → Teks", callback_data: "menu_ocr" },
-      { text: "🔄 QRIS Statis → Dinamis", callback_data: "menu_qris" },
-    ],
-    [
-      { text: "📜 Riwayat Saya", callback_data: "menu_history" },
+      { text: "📜 Riwayat", callback_data: "menu_history" },
       { text: "ℹ️ Bantuan", callback_data: "menu_help" },
     ],
   ],
@@ -21,7 +19,17 @@ export const backToMenuKeyboard: InlineKeyboardMarkup = {
 
 export const cancelKeyboard: InlineKeyboardMarkup = {
   inline_keyboard: [
-    [{ text: "❌ Batalkan", callback_data: "menu_main" }],
+    [{ text: "❌ Batalkan & Kembali ke Menu", callback_data: "menu_main" }],
+  ],
+};
+
+export const ocrLanguageKeyboard: InlineKeyboardMarkup = {
+  inline_keyboard: [
+    [
+      { text: "🇮🇩 Indonesia + Inggris", callback_data: "ocr_lang_ind+eng" },
+      { text: "🇬🇧 Inggris saja", callback_data: "ocr_lang_eng" },
+    ],
+    [{ text: "❌ Batalkan & Kembali ke Menu", callback_data: "menu_main" }],
   ],
 };
 
@@ -38,22 +46,29 @@ export const qrisNominalKeyboard: InlineKeyboardMarkup = {
       { text: "Rp 200.000", callback_data: "nominal_200000" },
     ],
     [
-      { text: "✏️ Masukkan Nominal Lain", callback_data: "nominal_custom" },
+      { text: "Rp 500.000", callback_data: "nominal_500000" },
+      { text: "Rp 1.000.000", callback_data: "nominal_1000000" },
     ],
-    [
-      { text: "❌ Batalkan", callback_data: "menu_main" },
-    ],
+    [{ text: "✏️  Nominal Lain...", callback_data: "nominal_custom" }],
+    [{ text: "❌ Batalkan & Kembali ke Menu", callback_data: "menu_main" }],
   ],
 };
 
-export const ocrLanguageKeyboard: InlineKeyboardMarkup = {
-  inline_keyboard: [
-    [
-      { text: "🇮🇩 Indonesia + Inggris", callback_data: "ocr_lang_ind+eng" },
-      { text: "🇬🇧 Inggris saja", callback_data: "ocr_lang_eng" },
+export function qrisActiveKeyboard(sessionId: number): InlineKeyboardMarkup {
+  return {
+    inline_keyboard: [
+      [{ text: "✅  Sudah Bayar", callback_data: `qris_paid_${sessionId}` }],
+      [{ text: "🔄  Konversi QRIS Lain", callback_data: "menu_qris" }],
+      [{ text: "🏠  Menu Utama", callback_data: "menu_main" }],
     ],
-    [
-      { text: "❌ Batalkan", callback_data: "menu_main" },
+  };
+}
+
+export function qrisPaidKeyboard(): InlineKeyboardMarkup {
+  return {
+    inline_keyboard: [
+      [{ text: "🔄  Konversi QRIS Lain", callback_data: "menu_qris" }],
+      [{ text: "🏠  Menu Utama", callback_data: "menu_main" }],
     ],
-  ],
-};
+  };
+}
