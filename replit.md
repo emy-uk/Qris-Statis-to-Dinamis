@@ -1,44 +1,64 @@
-# [Project name]
+# Bot Telegram Multi-Fitur
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+Bot Telegram yang dapat mengubah foto menjadi teks (OCR) dan mengkonversi QRIS statis menjadi QRIS dinamis dengan nominal tertentu.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- `pnpm --filter @workspace/api-server run dev` — jalankan API server + Telegram bot (port 8080)
+- `pnpm run typecheck` — full typecheck semua package
+- `pnpm run build` — typecheck + build semua package
+- Data SQLite tersimpan di `data/bot.db` (dibuat otomatis)
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
 - API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- Bot: node-telegram-bot-api (polling mode)
+- OCR: Tesseract.js (bahasa Indonesia + Inggris)
+- QRIS: API goqr.me untuk baca/buat QR code, EMV QRCPS parser buatan sendiri
+- DB: SQLite via better-sqlite3
+- Build: esbuild (ESM bundle)
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/api-server/src/bot/` — semua kode bot Telegram
+  - `index.ts` — inisialisasi bot
+  - `handlers.ts` — semua handler pesan & callback
+  - `keyboards.ts` — definisi inline keyboard
+  - `database.ts` — SQLite schema & query helpers
+  - `ocr.ts` — Tesseract.js OCR wrapper
+  - `qris.ts` — QRIS decoder/generator (goqr.me + EMV parser)
+  - `reporter.ts` — laporan ke channel Telegram
+- `data/bot.db` — database SQLite (dibuat otomatis)
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Bot berjalan dalam proses Express yang sama (polling mode, bukan webhook) agar mudah dijalankan tanpa setup domain SSL.
+- Database SQLite dipilih karena ringan dan tidak memerlukan server terpisah.
+- QRIS diproses dengan dua langkah: decode gambar via goqr.me API, lalu parse/generate string EMV QRCPS secara lokal dengan CRC16-CCITT.
+- Session state disimpan in-memory (Map) per user ID — cukup untuk satu instance bot.
+- Setiap penggunaan fitur langsung mengirim laporan ke channel Telegram yang dikonfigurasi.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- `/start` atau `/menu` — tampilkan menu utama dengan tombol inline
+- **OCR** — kirim foto, bot ekstrak semua teks (mendukung Indonesia + Inggris)
+- **QRIS Statis → Dinamis** — kirim foto QRIS, pilih nominal, bot hasilkan QRIS dinamis baru sebagai gambar + string
+- **Riwayat** — lihat 10 penggunaan terakhir
+- **Laporan channel** — setiap aksi user dikirim otomatis ke channel Telegram
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Gunakan SQLite (bukan MySQL/PostgreSQL) karena lebih simpel untuk bot
+- Menu full button (inline keyboard)
+- Gunakan API goqr.me untuk decode dan generate QR code
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- `better-sqlite3` butuh `onlyBuiltDependencies` di `pnpm-workspace.yaml` agar native module ter-build
+- Database path menggunakan `process.cwd()` bukan `__dirname` karena setelah di-bundle path berubah
+- Bot berjalan di polling mode — jangan jalankan dua instance sekaligus (akan conflict)
+- CHANNEL_ID harus berupa `@namaChannel` (publik) atau ID numerik `-100xxxxxxxxxx` (privat)
 
 ## Pointers
 
