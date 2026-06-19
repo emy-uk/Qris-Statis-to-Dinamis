@@ -1,0 +1,1 @@
+- [Tesseract.js esbuild externalize](tesseract-esbuild.md) — must be in external[] list in build.mjs or worker-thread crash on startup

@@ -31,6 +31,7 @@ async function buildAll() {
       "*.node",
       "sharp",
       "better-sqlite3",
+      "tesseract.js",
       "sqlite3",
       "canvas",
       "bcrypt",
