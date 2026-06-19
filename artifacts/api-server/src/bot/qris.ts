@@ -11,6 +11,67 @@ export interface QrisData {
   errorMessage?: string;
 }
 
+interface TlvEntry {
+  tag: string;
+  length: number;
+  value: string;
+}
+
+/**
+ * Parse EMV TLV string into an array of tag-length-value entries.
+ * Walks strictly by length field — never by substring search.
+ */
+function parseTlv(data: string): TlvEntry[] {
+  const entries: TlvEntry[] = [];
+  let pos = 0;
+
+  while (pos + 4 <= data.length) {
+    const tag = data.substring(pos, pos + 2);
+    const lenStr = data.substring(pos + 2, pos + 4);
+    const len = parseInt(lenStr, 10);
+
+    if (isNaN(len) || pos + 4 + len > data.length) break;
+
+    const value = data.substring(pos + 4, pos + 4 + len);
+    entries.push({ tag, length: len, value });
+    pos += 4 + len;
+  }
+
+  return entries;
+}
+
+/**
+ * Serialise TLV entries back to string.
+ */
+function serializeTlv(entries: TlvEntry[]): string {
+  return entries
+    .map((e) => `${e.tag}${String(e.length).padStart(2, "0")}${e.value}`)
+    .join("");
+}
+
+/**
+ * CRC16-CCITT (0x1021) used by EMV QRCPS.
+ * Initial value 0xFFFF, computed over the full payload including "6304".
+ */
+function crc16Ccitt(data: string): number {
+  let crc = 0xffff;
+  for (let i = 0; i < data.length; i++) {
+    crc ^= data.charCodeAt(i) << 8;
+    for (let j = 0; j < 8; j++) {
+      crc = crc & 0x8000 ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
+    }
+  }
+  return crc;
+}
+
+function appendCrc(payload: string): string {
+  const withTag = payload + "6304";
+  const crc = crc16Ccitt(withTag);
+  return withTag + crc.toString(16).toUpperCase().padStart(4, "0");
+}
+
+// ---------------------------------------------------------------------------
+
 /**
  * Decode QR code image URL to string using goqr.me API
  */
@@ -52,110 +113,80 @@ export async function decodeQrisFromBuffer(buffer: Buffer, filename = "qris.jpg"
  * Parse EMV QRIS string into structured data
  */
 export function parseQrisString(qrisString: string): QrisData {
-  if (!qrisString || qrisString.trim() === "") {
-    return { merchantName: "", merchantCity: "", merchantCategoryCode: "", transactionCurrency: "", countryCode: "", rawString: qrisString, isValid: false, errorMessage: "String QRIS kosong" };
-  }
-
-  // Validate basic QRIS structure - must start with EMV tag 00
-  if (!qrisString.startsWith("000201")) {
-    return { merchantName: "", merchantCity: "", merchantCategoryCode: "", transactionCurrency: "", countryCode: "", rawString: qrisString, isValid: false, errorMessage: "Bukan format QRIS yang valid (harus diawali 000201)" };
-  }
-
-  const result: QrisData = {
+  const empty: QrisData = {
     merchantName: "",
     merchantCity: "",
     merchantCategoryCode: "",
     transactionCurrency: "360",
     countryCode: "ID",
     rawString: qrisString,
-    isValid: true,
+    isValid: false,
   };
 
-  try {
-    let pos = 0;
-    while (pos < qrisString.length - 4) {
-      const tag = qrisString.substring(pos, pos + 2);
-      const lenStr = qrisString.substring(pos + 2, pos + 4);
-      const len = parseInt(lenStr, 10);
+  if (!qrisString?.trim()) return { ...empty, errorMessage: "String QRIS kosong" };
+  if (!qrisString.startsWith("000201")) {
+    return { ...empty, errorMessage: "Bukan format QRIS yang valid (harus diawali 000201)" };
+  }
 
-      if (isNaN(len) || pos + 4 + len > qrisString.length) break;
+  // Strip CRC from the end before parsing
+  const payload = qrisString.replace(/6304[A-Fa-f0-9]{4}$/, "");
+  const tags = parseTlv(payload);
 
-      const value = qrisString.substring(pos + 4, pos + 4 + len);
-
-      switch (tag) {
-        case "59": result.merchantName = value; break;
-        case "60": result.merchantCity = value; break;
-        case "52": result.merchantCategoryCode = value; break;
-        case "53": result.transactionCurrency = value; break;
-        case "58": result.countryCode = value; break;
-      }
-
-      pos += 4 + len;
+  const result: QrisData = { ...empty, isValid: true };
+  for (const { tag, value } of tags) {
+    switch (tag) {
+      case "52": result.merchantCategoryCode = value; break;
+      case "53": result.transactionCurrency = value; break;
+      case "58": result.countryCode = value; break;
+      case "59": result.merchantName = value; break;
+      case "60": result.merchantCity = value; break;
     }
+  }
 
-    if (!result.merchantName) {
-      result.isValid = false;
-      result.errorMessage = "Nama merchant tidak ditemukan dalam QRIS";
-    }
-  } catch {
-    result.isValid = false;
-    result.errorMessage = "Gagal mem-parse string QRIS";
+  if (!result.merchantName) {
+    return { ...result, isValid: false, errorMessage: "Nama merchant tidak ditemukan dalam QRIS" };
   }
 
   return result;
 }
 
 /**
- * Generate dynamic QRIS with specific amount
- * Converts static QRIS (tag 01 = 11) to dynamic QRIS (tag 01 = 12) with amount injected
+ * Convert static QRIS (tag 01 = "11") to dynamic QRIS (tag 01 = "12")
+ * with a specific transaction amount (tag 54).
+ *
+ * Strategy: parse the full TLV structure, mutate the necessary tags,
+ * rebuild the string, then recalculate CRC16-CCITT.
  */
 export function generateDynamicQris(staticQrisString: string, nominalAmount: number): string {
-  // Change point of initiation from static (11) to dynamic (12)
-  let dynamic = staticQrisString.replace("010211", "010212");
+  // Strip CRC suffix — it will be recalculated
+  const payload = staticQrisString.replace(/6304[A-Fa-f0-9]{4}$/, "");
+  const tags = parseTlv(payload);
 
-  // Remove existing amount tag (54) if present
-  dynamic = dynamic.replace(/54\d{2}[\d.]+/, "");
-
-  // Remove existing CRC (last 8 chars: 6304XXXX)
-  const withoutCrc = dynamic.replace(/6304[A-F0-9]{4}$/i, "");
-
-  // Format amount: Indonesian Rupiah without decimals
-  const amountStr = Math.round(nominalAmount).toString();
-  const amountTag = `54${String(amountStr.length).padStart(2, "0")}${amountStr}`;
-
-  // Find position to insert amount (before country code tag 58 or merchant name tag 59)
-  let insertPos = withoutCrc.indexOf("5802ID");
-  if (insertPos === -1) insertPos = withoutCrc.indexOf("59");
-  if (insertPos === -1) insertPos = withoutCrc.length;
-
-  const withAmount = withoutCrc.substring(0, insertPos) + amountTag + withoutCrc.substring(insertPos);
-
-  // Recalculate CRC16-CCITT
-  const dataWithCrcPrefix = withAmount + "6304";
-  const crc = crc16Ccitt(dataWithCrcPrefix);
-  const crcHex = crc.toString(16).toUpperCase().padStart(4, "0");
-
-  return dataWithCrcPrefix + crcHex;
-}
-
-/**
- * CRC16-CCITT checksum used by EMV QRIS standard
- */
-function crc16Ccitt(data: string): number {
-  let crc = 0xffff;
-  for (let i = 0; i < data.length; i++) {
-    const byte = data.charCodeAt(i);
-    crc ^= byte << 8;
-    for (let j = 0; j < 8; j++) {
-      if (crc & 0x8000) {
-        crc = (crc << 1) ^ 0x1021;
-      } else {
-        crc <<= 1;
-      }
-      crc &= 0xffff;
+  // 1. Change Point of Initiation Method from "11" (static) to "12" (dynamic)
+  for (const entry of tags) {
+    if (entry.tag === "01") {
+      entry.value = "12";
+      entry.length = 2;
+      break;
     }
   }
-  return crc;
+
+  // 2. Remove any existing transaction amount tag (54)
+  const existingAmountIdx = tags.findIndex((e) => e.tag === "54");
+  if (existingAmountIdx !== -1) tags.splice(existingAmountIdx, 1);
+
+  // 3. Insert tag 54 at the correct EMV position: after tag 53 (currency),
+  //    before tag 58 (country code). If neither found, insert before tag 59.
+  const amountStr = Math.round(nominalAmount).toString();
+  const amountEntry: TlvEntry = { tag: "54", length: amountStr.length, value: amountStr };
+
+  const insertBeforeTag = ["58", "59", "60"];
+  let insertIdx = tags.findIndex((e) => insertBeforeTag.includes(e.tag));
+  if (insertIdx === -1) insertIdx = tags.length; // fallback: append before CRC
+  tags.splice(insertIdx, 0, amountEntry);
+
+  // 4. Rebuild and sign with fresh CRC
+  return appendCrc(serializeTlv(tags));
 }
 
 /**
