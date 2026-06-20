@@ -5,6 +5,7 @@ import { decodeQrisFromBuffer, parseQrisString, generateDynamicQris, generateQrI
 import {
   upsertUser, logUsage, saveQrisHistory, getUserHistory,
   createQrisSession, attachQrisSessionMessages, getQrisSession, updateQrisSessionStatus,
+  saveUserLastQris, getUserByTelegramId,
 } from "./database.js";
 import { sendChannelReport } from "./reporter.js";
 import {
@@ -15,10 +16,13 @@ import {
   ocrLanguageKeyboard,
   qrisActiveKeyboard,
   qrisPaidKeyboard,
+  qrisMenuKeyboard,
+  qrisStringConfirmationKeyboard,
 } from "./keyboards.js";
 import axios from "axios";
 
-const CHANNEL_ID = process.env["TELEGRAM_CHANNEL_ID"] ?? "";
+const REPORT_CHANNEL_ID = process.env["TELEGRAM_CHANNEL_ID"] ?? "";
+const REQUIRED_CHANNEL_ID = -1003928866566;
 const QRIS_EXPIRY_MS = 5 * 60 * 1000; // 5 menit
 
 // ─── Session state ─────────────────────────────────────────────────────────
@@ -49,12 +53,69 @@ function formatCountdown(ms: number): string {
   return `${min}:${sec.toString().padStart(2, "0")}`;
 }
 
+async function isMemberOfRequiredChannel(bot: TelegramBot, telegramId: number): Promise<boolean> {
+  try {
+    const member = await bot.getChatMember(REQUIRED_CHANNEL_ID, telegramId);
+    return ["creator", "administrator", "member", "restricted"].includes(member.status);
+  } catch {
+    return false;
+  }
+}
+
+async function getRequiredChannelInviteLink(bot: TelegramBot): Promise<string | null> {
+  try {
+    const chat = await bot.getChat(REQUIRED_CHANNEL_ID);
+    if (chat.username) {
+      return `https://t.me/${chat.username}`;
+    }
+  } catch {
+    // ignore
+  }
+
+  try {
+    const invite = await bot.createChatInviteLink(REQUIRED_CHANNEL_ID);
+    return invite.invite_link;
+  } catch {
+    return null;
+  }
+}
+
+async function getChannelJoinKeyboard(bot: TelegramBot): Promise<InlineKeyboardMarkup> {
+  const inviteLink = await getRequiredChannelInviteLink(bot);
+  return {
+    inline_keyboard: [
+      [{ text: "🔔 Ikuti Channel Wajib", url: inviteLink ?? undefined }],
+      [{ text: "✅ Cek Status Channel", callback_data: "check_channel" }],
+    ].filter((row) => row[0].url || row[0].callback_data),
+  } as InlineKeyboardMarkup;
+}
+
+async function sendRequiredChannelPrompt(bot: TelegramBot, chatId: number): Promise<void> {
+  const inviteLink = await getRequiredChannelInviteLink(bot);
+  const keyboard = {
+    inline_keyboard: [
+      [{ text: "🔔 Ikuti Channel Wajib", url: inviteLink ?? undefined }],
+      [{ text: "✅ Cek Status Channel", callback_data: "check_channel" }],
+    ].filter((row) => row[0].url || row[0].callback_data),
+  };
+
+  await bot.sendMessage(
+    chatId,
+    `👋 *Halo!*\n\n` +
+    `Sebelum menggunakan bot, kamu harus terlebih dahulu bergabung ke channel wajib berikut:\n\n` +
+    `*Channel ID:* \`${REQUIRED_CHANNEL_ID}\`\n\n` +
+    `_Silakan gunakan tombol di atas untuk join channel, lalu tekan Cek Status Channel._`,
+    { parse_mode: "Markdown", reply_markup: keyboard },
+  );
+}
+
 // ─── QRIS expiry timer ──────────────────────────────────────────────────────
 function scheduleQrisExpiry(
   bot: TelegramBot,
   sessionId: number,
   chatId: number,
-  photoMessageId: number,
+  photoMessageId: number | null,
+  delayMs = QRIS_EXPIRY_MS,
 ): void {
   const timer = setTimeout(async () => {
     qrisTimers.delete(sessionId);
@@ -84,7 +145,7 @@ function scheduleQrisExpiry(
         { parse_mode: "Markdown", reply_markup: mainMenuKeyboard },
       );
     }
-  }, QRIS_EXPIRY_MS);
+  }, delayMs);
 
   qrisTimers.set(sessionId, timer);
 }
@@ -103,9 +164,18 @@ export function registerHandlers(bot: TelegramBot): void {
   // /start
   bot.onText(/\/start/, async (msg) => {
     const { id, username, first_name, last_name } = msg.from!;
+    const name = first_name ?? username ?? "Pengguna";
+    
     upsertUser(id, username, first_name, last_name);
     setSession(id, { type: "idle" });
-    const name = first_name ?? username ?? "Pengguna";
+    
+    // Check if user is member of required channel
+    const isMember = await isMemberOfRequiredChannel(bot, id);
+    if (!isMember) {
+      await sendRequiredChannelPrompt(bot, msg.chat.id);
+      return;
+    }
+    
     await bot.sendMessage(
       msg.chat.id,
       `👋 *Halo, ${name}!*\n\nSelamat datang di *Bot Multi-Fitur* 🤖\n\n` +
@@ -119,6 +189,14 @@ export function registerHandlers(bot: TelegramBot): void {
     const { id, username, first_name, last_name } = msg.from!;
     upsertUser(id, username, first_name, last_name);
     setSession(id, { type: "idle" });
+    
+    // Check if user is member of required channel
+    const isMember = await isMemberOfRequiredChannel(bot, id);
+    if (!isMember) {
+      await sendRequiredChannelPrompt(bot, msg.chat.id);
+      return;
+    }
+    
     await bot.sendMessage(msg.chat.id, "🏠 *Menu Utama*\n\nPilih fitur:", {
       parse_mode: "Markdown",
       reply_markup: mainMenuKeyboard,
@@ -187,6 +265,50 @@ export function registerHandlers(bot: TelegramBot): void {
     await processQrisWithNominal(bot, msg.chat.id, userId, session.qrisString, session.merchantName, nominal, msg.from!);
   });
 
+  // Chat member handler - detect when user leaves required channel
+  // Chat member handler - welcome when user joins, notify when user leaves
+  bot.on("chat_member", async (update) => {
+    const chatId = update.chat.id;
+    const oldStatus = update.old_chat_member.status;
+    const newStatus = update.new_chat_member.status;
+    const userObj = (update.new_chat_member && (update.new_chat_member as any).user) || update.from || (update.old_chat_member && (update.old_chat_member as any).user);
+    const userId = userObj?.id;
+    const userName = userObj?.first_name ?? userObj?.username ?? "Pengguna";
+
+    // Only handle the required channel
+    if (chatId !== REQUIRED_CHANNEL_ID) return;
+
+    // User joined the channel
+    if ((oldStatus === "left" || oldStatus === "kicked") && (newStatus === "member" || newStatus === "restricted" || newStatus === "administrator")) {
+      try {
+        await bot.sendMessage(
+          REQUIRED_CHANNEL_ID,
+          `🎉 *Selamat datang, ${userName}!*
+\nTerima kasih sudah bergabung di channel. Semoga kontennya bermanfaat!`,
+          { parse_mode: "Markdown" },
+        );
+      } catch {
+        // ignore
+      }
+    }
+
+    // User left the channel
+    if ((oldStatus === "member" || oldStatus === "restricted") && (newStatus === "left" || newStatus === "kicked")) {
+      if (!userId) return;
+      try {
+        const keyboard = await getChannelJoinKeyboard(bot);
+        await bot.sendMessage(
+          userId,
+          `⚠️ *Perhatian!*\n\nKamu telah keluar dari channel wajib kami.` +
+          `\n\nUntuk melanjutkan menggunakan bot, silakan gabung kembali ke channel:`,
+          { parse_mode: "Markdown", reply_markup: keyboard },
+        );
+      } catch {
+        // User may have blocked the bot
+      }
+    }
+  });
+
   // Callback query handler
   bot.on("callback_query", async (query: CallbackQuery) => {
     const msg = query.message!;
@@ -244,6 +366,40 @@ export function registerHandlers(bot: TelegramBot): void {
 
     // ── QRIS menu ────────────────────────────────────────────────────────────
     if (data === "menu_qris" || data === "quick_qris") {
+      const user = getUserByTelegramId(userId);
+      const hasSavedQris = !!user?.last_qris_string;
+      if (hasSavedQris) {
+        const savedAt = user!.last_qris_saved_at
+          ? new Date(user!.last_qris_saved_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" })
+          : "-";
+        setSession(userId, { type: "idle" });
+        try {
+          await bot.editMessageText(
+            `🔄 *QRIS Statis → Dinamis*
+
+Kamu memiliki QRIS terakhir tersimpan.
+
+*Disimpan:* ${savedAt}
+
+Pilih opsi di bawah untuk menggunakan QRIS terakhir atau upload QRIS baru.`,
+            { chat_id: chatId, message_id: msgId, parse_mode: "Markdown", reply_markup: qrisMenuKeyboard(true) },
+          );
+        } catch {
+          await bot.sendMessage(
+            chatId,
+            `🔄 *QRIS Statis → Dinamis*
+
+Kamu memiliki QRIS terakhir tersimpan.
+
+*Disimpan:* ${savedAt}
+
+Pilih opsi di bawah untuk menggunakan QRIS terakhir atau upload QRIS baru.`,
+            { parse_mode: "Markdown", reply_markup: qrisMenuKeyboard(true) },
+          );
+        }
+        return;
+      }
+
       setSession(userId, { type: "waiting_qris_image" });
       try {
         await bot.editMessageText(
@@ -276,6 +432,55 @@ export function registerHandlers(bot: TelegramBot): void {
     }
 
     // ── QRIS nominal selection ───────────────────────────────────────────────
+    if (data === "qris_use_last") {
+      const user = getUserByTelegramId(userId);
+      if (!user?.last_qris_string) {
+        await bot.sendMessage(chatId, "⚠️ Tidak ada QRIS terakhir yang tersimpan. Silakan upload foto QRIS baru.", {
+          reply_markup: qrisMenuKeyboard(false),
+        });
+        return;
+      }
+
+      const qrisData = parseQrisString(user.last_qris_string);
+      if (!qrisData.isValid) {
+        await bot.sendMessage(chatId, `❌ QRIS terakhir tidak valid lagi:
+${qrisData.errorMessage}
+
+Silakan unggah QRIS baru.`, { reply_markup: qrisMenuKeyboard(false) });
+        return;
+      }
+
+      setSession(userId, { type: "waiting_qris_nominal", qrisString: user.last_qris_string, merchantName: qrisData.merchantName });
+      await bot.editMessageText(
+        `✅ *QRIS terakhir dipilih!*
+
+🏪 *Merchant:* ${qrisData.merchantName}
+🏙️ *Kota:* ${qrisData.merchantCity || "-"}
+🌏 *Negara:* ${qrisData.countryCode}
+
+💵 *Pilih nominal pembayaran:*`,
+        { chat_id: chatId, message_id: msgId, parse_mode: "Markdown", reply_markup: qrisNominalKeyboard },
+      );
+      return;
+    }
+
+    if (data === "qris_upload_new") {
+      setSession(userId, { type: "waiting_qris_image" });
+      try {
+        await bot.editMessageText(
+          "🔄 *QRIS Statis → Dinamis*\n\n📤 Kirimkan foto QRIS statis yang ingin dikonversi:\n\n_Pastikan gambar jelas, tidak buram, dan QR code tidak terpotong._",
+          { chat_id: chatId, message_id: msgId, parse_mode: "Markdown", reply_markup: cancelKeyboard },
+        );
+      } catch {
+        await bot.sendMessage(
+          chatId,
+          "🔄 *QRIS Statis → Dinamis*\n\n📤 Kirimkan foto QRIS statis yang ingin dikonversi:",
+          { parse_mode: "Markdown", reply_markup: cancelKeyboard },
+        );
+      }
+      return;
+    }
+
     if (data.startsWith("nominal_")) {
       const session = getSession(userId);
       if (session.type !== "waiting_qris_nominal") return;
@@ -300,6 +505,42 @@ export function registerHandlers(bot: TelegramBot): void {
     }
 
     // ── QRIS Sudah Bayar ─────────────────────────────────────────────────────
+    if (data === "check_channel") {
+      const isMember = await isMemberOfRequiredChannel(bot, userId);
+      if (!isMember) {
+        await bot.sendMessage(chatId, `⚠️ Kamu belum bergabung ke channel wajib. Silakan gabung terlebih dahulu, kemudian tekan tombol Cek Status Channel lagi.`);
+        return;
+      }
+      await bot.sendMessage(
+        chatId,
+        "🎉 *Selamat! Kamu sudah bergabung di channel wajib. Sekarang kamu bisa menggunakan semua fitur bot.*",
+        { parse_mode: "Markdown", reply_markup: mainMenuKeyboard },
+      );
+      return;
+    }
+
+    if (data.startsWith("show_qris_string_")) {
+      const sessionId = parseInt(data.replace("show_qris_string_", ""), 10);
+      const qrisSession = getQrisSession(sessionId);
+      if (!qrisSession) {
+        await bot.answerCallbackQuery(query.id, { text: "Sesi QRIS tidak ditemukan." });
+        return;
+      }
+      if (qrisSession.status !== "active") {
+        await bot.answerCallbackQuery(query.id, { text: "⏰ QRIS ini tidak aktif lagi!", show_alert: true });
+        return;
+      }
+      try {
+        await bot.editMessageText(
+          `📋 *String QRIS Dinamis:*\n\`\`\`\n${qrisSession.dynamic_qris}\n\`\`\``,
+          { chat_id: chatId, message_id: msgId, parse_mode: "Markdown" },
+        );
+      } catch {
+        await bot.sendMessage(chatId, `📋 *String QRIS Dinamis:*\n\`\`\`\n${qrisSession.dynamic_qris}\n\`\`\``, { parse_mode: "Markdown" });
+      }
+      return;
+    }
+
     if (data.startsWith("qris_paid_")) {
       const sessionId = parseInt(data.replace("qris_paid_", ""), 10);
       const qrisSession = getQrisSession(sessionId);
@@ -329,12 +570,21 @@ export function registerHandlers(bot: TelegramBot): void {
       cancelQrisTimer(sessionId);
       updateQrisSessionStatus(sessionId, "paid");
 
+      // Try to delete the string message if it exists
+      if (qrisSession.string_message_id) {
+        try {
+          await bot.deleteMessage(chatId, qrisSession.string_message_id);
+        } catch {
+          // Message may have been already deleted
+        }
+      }
+
       try {
         await bot.editMessageCaption(
           `✅ *Pembayaran Dikonfirmasi!*\n\n` +
           `🏪 *Merchant:* ${qrisSession.merchant_name ?? "-"}\n` +
           `💰 *Nominal:* ${formatRupiah(qrisSession.nominal)}\n\n` +
-          `_Terima kasih! QRIS ini sudah tidak aktif._`,
+          `_Terima kasih! QRIS ini sudah tidak aktif dan tidak bisa digunakan lagi._`,
           {
             chat_id: chatId,
             message_id: msgId,
@@ -381,7 +631,7 @@ async function handleOcrPhoto(bot: TelegramBot, msg: Message, lang: string): Pro
     );
 
     logUsage(userId, "OCR", `${text.length} karakter`);
-    await sendChannelReport(bot, CHANNEL_ID, {
+    await sendChannelReport(bot, REPORT_CHANNEL_ID, {
       telegramId: userId, username: msg.from!.username, firstName: msg.from!.first_name,
       feature: "📷 OCR Foto → Teks",
       detail: `${text.length} karakter diekstrak`,
@@ -392,7 +642,7 @@ async function handleOcrPhoto(bot: TelegramBot, msg: Message, lang: string): Pro
     const errorMsg = err instanceof Error ? err.message : "Terjadi kesalahan";
     await bot.sendMessage(chatId, `❌ OCR gagal: ${errorMsg}`, { reply_markup: mainMenuKeyboard });
     logUsage(userId, "OCR", `Gagal: ${errorMsg}`);
-    await sendChannelReport(bot, CHANNEL_ID, {
+    await sendChannelReport(bot, REPORT_CHANNEL_ID, {
       telegramId: userId, username: msg.from!.username, firstName: msg.from!.first_name,
       feature: "📷 OCR Foto → Teks", status: "❌ Gagal", detail: errorMsg,
     });
@@ -417,6 +667,9 @@ async function handleQrisPhoto(bot: TelegramBot, msg: Message): Promise<void> {
 
     const qrisString = await decodeQrisFromBuffer(buffer);
     const qrisData = parseQrisString(qrisString);
+
+    upsertUser(userId, msg.from?.username, msg.from?.first_name, msg.from?.last_name);
+    saveUserLastQris(userId, photo.file_id, qrisString);
 
     await bot.deleteMessage(chatId, processingMsg.message_id);
 
@@ -445,7 +698,7 @@ async function handleQrisPhoto(bot: TelegramBot, msg: Message): Promise<void> {
       { parse_mode: "Markdown", reply_markup: mainMenuKeyboard },
     );
     logUsage(userId, "QRIS", `Gagal baca: ${errorMsg}`);
-    await sendChannelReport(bot, CHANNEL_ID, {
+    await sendChannelReport(bot, REPORT_CHANNEL_ID, {
       telegramId: userId, username: msg.from!.username, firstName: msg.from!.first_name,
       feature: "🔄 QRIS Statis → Dinamis", status: "❌ Gagal", detail: errorMsg,
     });
@@ -486,7 +739,7 @@ async function processQrisWithNominal(
 
     const expiryText = formatCountdown(QRIS_EXPIRY_MS);
 
-    // Send QR code image with Sudah Bayar button
+    // Send QR code image with string confirmation button
     const photoMsg = await bot.sendPhoto(chatId, imgBuffer, {
       caption:
         `🔄 *QRIS Dinamis Berhasil Dibuat!*\n\n` +
@@ -494,20 +747,15 @@ async function processQrisWithNominal(
         `💰 *Nominal:* ${formatRupiah(nominal)}\n` +
         `⏰ *Hangus dalam:* ${expiryText} menit\n\n` +
         `_Scan QR code di atas untuk membayar._\n` +
-        `_Tekan ✅ Sudah Bayar setelah transaksi selesai._`,
+        `_Tekan tombol di bawah untuk opsi lebih lanjut._`,
       parse_mode: "Markdown",
-      reply_markup: qrisActiveKeyboard(sessionId),
+      reply_markup: qrisStringConfirmationKeyboard(sessionId),
     });
 
-    // Also send the raw QRIS string
-    const stringMsg = await bot.sendMessage(
-      chatId,
-      `📋 *String QRIS Dinamis:*\n\`\`\`\n${dynamicQris}\n\`\`\``,
-      { parse_mode: "Markdown" },
-    );
+    // Don't send the string immediately - user can request it via button
 
     // Attach message IDs to session for editing later
-    attachQrisSessionMessages(sessionId, photoMsg.message_id, stringMsg.message_id);
+    attachQrisSessionMessages(sessionId, photoMsg.message_id, 0);
 
     // Schedule auto-expiry after 5 minutes
     scheduleQrisExpiry(bot, sessionId, chatId, photoMsg.message_id);
@@ -515,7 +763,7 @@ async function processQrisWithNominal(
     logUsage(userId, "QRIS", `${merchantName} - ${formatRupiah(nominal)}`);
     saveQrisHistory(userId, merchantName, qrisString, nominal);
 
-    await sendChannelReport(bot, CHANNEL_ID, {
+    await sendChannelReport(bot, REPORT_CHANNEL_ID, {
       telegramId: userId, username: from.username, firstName: from.first_name,
       feature: "🔄 QRIS Statis → Dinamis",
       detail: `${merchantName} - ${formatRupiah(nominal)}`,

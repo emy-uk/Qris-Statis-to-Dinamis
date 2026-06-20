@@ -1,0 +1,230 @@
+2026-06-20T07:21:03: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:21:03:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:21:03:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:21:03:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:21:03:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:21:06: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:21:06:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:21:06:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:21:06:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:21:06:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:21:09: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:21:09:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:21:09:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:21:09:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:21:09:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:21:12: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:21:12:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:21:12:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:21:12:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:21:12:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:21:15: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:21:15:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:21:15:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:21:15:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:21:15:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:21:18: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:21:18:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:21:18:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:21:18:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:21:18:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:21:21: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:21:21:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:21:21:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:21:21:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:21:21:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:21:24: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:21:24:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:21:24:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:21:24:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:21:24:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:21:27: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:21:27:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:21:27:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:21:27:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:21:27:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:21:30: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:21:30:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:21:30:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:21:30:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:21:30:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:21:34: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:21:34:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:21:34:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:21:34:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:21:34:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:21:37: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:21:37:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:21:37:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:21:37:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:21:37:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:21:40: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:21:40:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:21:40:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:21:40:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:21:40:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:21:43: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:21:43:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:21:43:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:21:43:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:21:43:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:21:46: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:21:46:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:21:46:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:21:46:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:21:46:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:21:49: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:21:49:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:21:49:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:21:49:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:21:49:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:21:52: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:21:52:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:21:52:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:21:52:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:21:52:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:21:55: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:21:55:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:21:55:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:21:55:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:21:55:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:21:58: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:21:58:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:21:58:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:21:58:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:21:58:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:22:02: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:22:02:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:22:02:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:22:02:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:22:02:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:22:05: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:22:05:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:22:05:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:22:05:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:22:05:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:22:08: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:22:08:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:22:08:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:22:08:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:22:08:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:22:11: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:22:11:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:22:11:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:22:11:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:22:11:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:22:14: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:22:14:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:22:14:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:22:14:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:22:14:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:22:17: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:22:17:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:22:17:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:22:17:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:22:17:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:22:20: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:22:20:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:22:20:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:22:20:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:22:20:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:22:23: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:22:23:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:22:23:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:22:23:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:22:23:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:22:27: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:22:27:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:22:27:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:22:27:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:22:27:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:22:30: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:22:30:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:22:30:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:22:30:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:22:30:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:22:33: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:22:33:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:22:33:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:22:33:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:22:33:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:22:36: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:22:36:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:22:36:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:22:36:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:22:36:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:22:39: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:22:39:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:22:39:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:22:39:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:22:39:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:22:42: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:22:42:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:22:42:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:22:42:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:22:42:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:22:45: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:22:45:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:22:45:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:22:45:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:22:45:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:22:48: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:22:48:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:22:48:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:22:48:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:22:48:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:22:51: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:22:51:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:22:51:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:22:51:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:22:51:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:22:55: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:22:55:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:22:55:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:22:55:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:22:55:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:22:57: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:22:57:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:22:57:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:22:57:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:22:57:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:23:01: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:23:01:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:23:01:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:23:01:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:23:01:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:23:04: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:23:04:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:23:04:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:23:04:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:23:04:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:23:07: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:23:07:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:23:07:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:23:07:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:23:07:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:23:10: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:23:10:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:23:10:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:23:10:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:23:10:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:23:13: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:23:13:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:23:13:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:23:13:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:23:13:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:23:16: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:23:16:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:23:16:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:23:16:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:23:16:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:23:19: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:23:19:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:23:19:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:23:19:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:23:19:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+2026-06-20T07:23:23: Error: PORT environment variable is required but was not provided.
+2026-06-20T07:23:23:     at <anonymous> (/workspaces/Qris-Statis-to-Dinamis/artifacts/api-server/src/index.ts:8:9)
+2026-06-20T07:23:23:     at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+2026-06-20T07:23:23:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-06-20T07:23:23:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)

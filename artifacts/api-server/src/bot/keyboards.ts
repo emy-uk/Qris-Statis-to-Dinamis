@@ -72,3 +72,28 @@ export function qrisPaidKeyboard(): InlineKeyboardMarkup {
     ],
   };
 }
+
+export function qrisMenuKeyboard(hasSavedQris: boolean): InlineKeyboardMarkup {
+  return {
+    inline_keyboard: hasSavedQris
+      ? [
+          [{ text: "🟢 Gunakan QRIS Terakhir", callback_data: "qris_use_last" }],
+          [{ text: "📤 Upload QRIS Baru", callback_data: "qris_upload_new" }],
+          [{ text: "🏠 Menu Utama", callback_data: "menu_main" }],
+        ]
+      : [
+          [{ text: "📤 Upload QRIS Baru", callback_data: "qris_upload_new" }],
+          [{ text: "🏠 Menu Utama", callback_data: "menu_main" }],
+        ],
+  };
+}
+
+export function qrisStringConfirmationKeyboard(sessionId: number): InlineKeyboardMarkup {
+  return {
+    inline_keyboard: [
+      [{ text: "📋 Lihat String QRIS", callback_data: `show_qris_string_${sessionId}` }],
+      [{ text: "✅ Sudah Bayar", callback_data: `qris_paid_${sessionId}` }],
+      [{ text: "🏠 Menu Utama", callback_data: "menu_main" }],
+    ],
+  };
+}

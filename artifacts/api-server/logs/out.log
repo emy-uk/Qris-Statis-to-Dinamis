@@ -1,0 +1,12 @@
+2026-06-20T07:23:26: {"level":30,"time":1781940206206,"pid":24064,"hostname":"codespaces-1e6ef1","port":3000,"msg":"Server listening"}
+2026-06-20T07:23:26: {"level":30,"time":1781940206209,"pid":24064,"hostname":"codespaces-1e6ef1","msg":"Telegram bot started (polling mode)"}
+2026-06-20T07:23:41: {"level":30,"time":1781940221117,"pid":24334,"hostname":"codespaces-1e6ef1","port":3000,"msg":"Server listening"}
+2026-06-20T07:23:41: {"level":30,"time":1781940221120,"pid":24334,"hostname":"codespaces-1e6ef1","msg":"Telegram bot started (polling mode)"}
+2026-06-20T07:38:05: {"level":30,"time":1781941085778,"pid":29977,"hostname":"codespaces-1e6ef1","port":3000,"msg":"Server listening"}
+2026-06-20T07:38:05: {"level":30,"time":1781941085785,"pid":29977,"hostname":"codespaces-1e6ef1","msg":"Telegram bot started (polling mode)"}
+2026-06-20T07:42:28: {"level":30,"time":1781941348653,"pid":31880,"hostname":"codespaces-1e6ef1","port":3000,"msg":"Server listening"}
+2026-06-20T07:42:28: {"level":30,"time":1781941348656,"pid":31880,"hostname":"codespaces-1e6ef1","msg":"Telegram bot started (polling mode)"}
+2026-06-20T07:46:39: {"level":30,"time":1781941599746,"pid":33841,"hostname":"codespaces-1e6ef1","port":3000,"msg":"Server listening"}
+2026-06-20T07:46:39: {"level":30,"time":1781941599748,"pid":33841,"hostname":"codespaces-1e6ef1","msg":"Telegram bot started (polling mode)"}
+2026-06-20T07:52:01: {"level":30,"time":1781941921767,"pid":33841,"hostname":"codespaces-1e6ef1","req":{"id":1,"method":"HEAD","url":"/"},"res":{"statusCode":404},"responseTime":3,"msg":"request completed"}
+2026-06-20T07:52:01: {"level":30,"time":1781941921800,"pid":33841,"hostname":"codespaces-1e6ef1","req":{"id":2,"method":"GET","url":"/"},"res":{"statusCode":404},"responseTime":0,"msg":"request completed"}

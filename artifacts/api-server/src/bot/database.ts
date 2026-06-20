@@ -17,6 +17,9 @@ db.exec(`
     username TEXT,
     first_name TEXT,
     last_name TEXT,
+    last_qris_photo_file_id TEXT,
+    last_qris_string TEXT,
+    last_qris_saved_at TEXT,
     created_at TEXT DEFAULT (datetime('now')),
     last_active TEXT DEFAULT (datetime('now'))
   );
@@ -54,12 +57,28 @@ db.exec(`
   );
 `);
 
+const migrationStmts = [
+  `ALTER TABLE users ADD COLUMN last_qris_photo_file_id TEXT`,
+  `ALTER TABLE users ADD COLUMN last_qris_string TEXT`,
+  `ALTER TABLE users ADD COLUMN last_qris_saved_at TEXT`,
+];
+for (const stmt of migrationStmts) {
+  try {
+    db.prepare(stmt).run();
+  } catch {
+    // Column already exists or migration is not needed.
+  }
+}
+
 export interface User {
   id: number;
   telegram_id: number;
   username: string | null;
   first_name: string | null;
   last_name: string | null;
+  last_qris_photo_file_id: string | null;
+  last_qris_string: string | null;
+  last_qris_saved_at: string | null;
   created_at: string;
   last_active: string;
 }
@@ -96,6 +115,15 @@ export function upsertUser(telegramId: number, username?: string, firstName?: st
 export function logUsage(telegramId: number, feature: string, detail?: string): void {
   db.prepare(`INSERT INTO usage_logs (telegram_id, feature, detail) VALUES (?, ?, ?)`)
     .run(telegramId, feature, detail ?? null);
+}
+
+export function saveUserLastQris(telegramId: number, photoFileId: string | null, qrisString: string): void {
+  db.prepare(`UPDATE users SET last_qris_photo_file_id = ?, last_qris_string = ?, last_qris_saved_at = datetime('now') WHERE telegram_id = ?`)
+    .run(photoFileId, qrisString, telegramId);
+}
+
+export function getUserByTelegramId(telegramId: number): User | undefined {
+  return db.prepare(`SELECT * FROM users WHERE telegram_id = ?`).get(telegramId) as User | undefined;
 }
 
 export function saveQrisHistory(telegramId: number, merchantName: string, originalQris: string, nominal: number): void {
